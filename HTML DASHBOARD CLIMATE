@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pollution Alert System - Delhi</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 0; padding: 0; background-color: #f4f4f4; }
+        header { background-color: #007bff; color: white; padding: 10px; text-align: center; }
+        nav { background-color: #333; color: white; padding: 10px; }
+        nav a { color: white; margin: 0 15px; text-decoration: none; }
+        section { padding: 20px; margin: 20px; background-color: white; border-radius: 8px; box-shadow: 0 0 10px rgba(0,0,0,0.1); }
+        .map { height: 400px; width: 100%; border: 1px solid #ccc; position: relative; }
+        .dashboard { display: flex; justify-content: space-around; }
+        .chart { width: 30%; text-align: center; padding: 10px; border: 1px solid #ddd; }
+        button { background-color: #28a745; color: white; padding: 10px; border: none; cursor: pointer; margin: 5px; }
+        button:hover { background-color: #218838; }
+        input, select { padding: 8px; margin: 5px; width: 200px; }
+        .alert { color: red; font-weight: bold; margin-top: 10px; }
+        .info { color: green; font-weight: bold; margin-top: 10px; }
+        .routeOverlay { position: absolute; top: 10px; left: 10px; background: rgba(255,255,255,0.8); padding: 10px; border-radius: 5px; }
+        footer { text-align: center; padding: 10px; background-color: #333; color: white; }
+        #roleSelector { margin-bottom: 10px; }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Pollution Alert System for Delhi</h1>
+        <p>Monitor toxic gases, get alerts, and plan safe routes. Select your role and location.</p>
+        <div id="roleSelector">
+            <label>Role: </label>
+            <select id="userRole">
+                <option value="tourist">Tourist</option>
+                <option value="local">Local</option>
+                <option value="municipality">Municipality Authority</option>
+            </select>
+        </div>
+    </header>
+    
+    <nav>
+        <a href="#home">Home</a>
+        <a href="#map">Map & Routes</a>
+        <a href="#dashboard">Dashboard</a>
+        <a href="#alerts">Alerts</a>
+    </nav>
+    
+    <section id="home">
+        <h2>Welcome</h2>
+        <p>Select a location in Delhi to view its pollution data in the dashboard.</p>
+        <div>
+            <label>Select Location: </label>
+            <select id="selectedLocation">
+                <option value="Delhi (Overall)">Delhi (Overall)</option>
+                <option value="Connaught Place">Connaught Place</option>
+                <option value="Red Fort">Red Fort</option>
+                <option value="India Gate">India Gate</option>
+                <option value="Karol Bagh">Karol Bagh</option>
+            </select>
+            <button onclick="updateDashboardForLocation()">View Pollution Data</button>
+        </div>
+        <div id="locationDataMsg"></div>
+    </section>
+    
+    <section id="map">
+        <h2>Interactive Map & Route Planner</h2>
+        <p>Enter From and To destinations in Delhi to see route pollution status with colors and percentages.</p>
+        <div>
+            <label>From: </label>
+            <input type="text" id="fromLocation" placeholder="e.g., Delhi Airport">
+            <label>To: </label>
+            <input type="text" id="toLocation" placeholder="e.g., Gateway of India">
+            <button onclick="planRoute()">Plan Route</button>
+        </div>
+        <div id="routeDetails"></div>
+        <div class="map">
+            <!-- Simulated map: In real app, use Google Maps API with overlays -->
+            <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d448196.5262482016!2d76.81307299999999!3d28.6436846!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x390cfd5b347eb62d%3A0x372128c1500734!2sDelhi%2C%20India!5e0!3m2!1sen!2sus!4v1690000000000!5m2!1sen!2sus" width="100%" height="100%" style="border:0;" allowfullscreen="" loading="lazy"></iframe>
+            <div id="routeOverlay" class="routeOverlay" style="display: none;"></div>
+        </div>
+    </section>
+    
+    <section id="dashboard">
+        <h2>Dashboard - Pollution Levels</h2>
+        <p>Current Delhi-wide levels (updates based on selected location or route).</p>
+        <div class="dashboard">
+            <div class="chart">
+                <h3 id="co2Title">CO2 Levels</h3>
+                <p id="co2Data">Current: 450 ppm (Threshold: 400 ppm)</p>
+                <div id="co2Bar" style="background-color: red; height: 20px; width: 90%;">High</div>
+            </div>
+            <div class="chart">
+                <h3 id="so2Title">SO2 Levels</h3>
+                <p id="so2Data">Current: 15 ppm (Threshold: 20 ppm)</p>
+                <div id="so2Bar" style="background-color: yellow; height: 20px; width: 75%;">Moderate</div>
+            </div>
+            <div class="chart">
+                <h3 id="ozoneTitle">Ozone Levels</h3>
+                <p id="ozoneData">Current: 50 ppm (Threshold: 60 ppm)</p>
+                <div id="ozoneBar" style="background-color: green; height: 20px; width: 80%;">Safe</div>
+            </div>
+        </div>
+        <div id="authorityExtras" style="display: none;">
+            <p><strong>Authority View:</strong> High-pollution routes may require traffic enforcement or emission checks.</p>
+        </div>
+    </section>
+    
+    <section id="alerts">
+        <h2>User Alerts</h2>
+        <p>Simulate entering a polluted zone:</p>
+        <button onclick="showAlert()">Enter Zone</button>
+        <div id="alertBox" class="alert" style="display: none;">
+            Alert: You are in a RED zone! Pollution intensity: 90%. Gases: CO at 30 ppm. Precautions: Wear N95 mask, limit time outdoors to 30 mins. Consider alternative route.
+        </div>
+    </section>
+    
+    <footer>
+        <p>&copy; 2023 Pollution Alert System. For authorities: Contact for data access.</p>
+    </footer>
+    
+    <script>
+        let userRole = 'tourist';
+        document.getElementById('userRole').addEventListener('change', function() {
+            userRole = this.value;
+            if (userRole === 'municipality') {
+                document.getElementById('authorityExtras').style.display = 'block';
+            } else {
+                document.getElementById('authorityExtras').style.display = 'none';
+            }
+        });
+
+        function updateDashboardForLocation() {
+            const loc = document.getElementById('selectedLocation').value;
+            // Simulate data for selected location
+            const co2 = Math.floor(Math.random() * 500) + 300;
+            const so2 = Math.floor(Math.random() * 30) + 10;
+            const ozone = Math.floor(Math.random() * 70) + 20;
+            document.getElementById('co2Title').innerText = CO2 Levels (${loc});
+            document.getElementById('co2Data').innerText = Current: ${co2} ppm (Threshold: 400 ppm);
+            document.getElementById('co2Bar').style.width = ${Math.min(co2 / 5, 100)}%;
+            document.getElementById('co2Bar').style.backgroundColor = co2 > 450 ? 'red' : co2 > 400 ? 'yellow' : 'green';
+            document.getElementById('so2Title').innerText = SO2 Levels (${loc});
+            document.getElementById('so2Data').innerText = Current: ${so2} ppm (Threshold: 20 ppm);
+            document.getElementById('so2Bar').style.width = ${Math.min(so2 * 3, 100)}%;
+            document.getElementById('so2Bar').style.backgroundColor = so2 > 20 ? 'red' : so2 > 15 ? 'yellow' : 'green';
+            document.getElementById('ozoneTitle').innerText = Ozone Levels (${loc});
+            document.getElementById('ozoneData').innerText = Current: ${ozone} ppm (Threshold: 60 ppm);
+            document.getElementById('ozoneBar').style.width = ${Math.min(ozone * 1.5, 100)}%;
+            document.getElementById('ozoneBar').style.backgroundColor = ozone > 60 ? 'red' : ozone > 50 ? 'yellow' : 'green';
+            document.getElementById('locationDataMsg').innerHTML = <div class="info">Dashboard updated for ${loc}.</div>;
+        }
+
+        function planRoute() {
+            const from = document.getElementById('fromLocation').value;
+            const to = document.getElementById('toLocation').value;
+            if (!from || !to) {
+                alert('Please enter both From and To locations.');
+                return;
+            }
+            // Simulate route data
+            const distance = Math.floor(Math.random() * 50) + 10;
+            const time = Math.floor(Math.random() * 3) + 1;
+            const pollutionPercent = Math.floor(Math.random() * 100);
+            let color = pollutionPercent > 70 ? 'red' : pollutionPercent > 40 ? 'yellow' : 'green';
+            let advice = pollutionPercent > 70 ? 'High Risk: Avoid or take precautions.' : pollutionPercent > 40 ? 'Moderate: Wear a mask.' : 'Safe: No precautions needed.';
+            let crowdInfo = '';
+            if (userRole === 'municipality') {
+                const crowd = Math.floor(Math.random() * 100);
+                crowdInfo = ` Crowd density: ${crowd}% (Monitor if >70%).`;
+            }
+            document.getElementById('routeDetails').innerHTML = <div class="info">Route from ${from} to ${to}: ${distance} km, ${time} hours. Pollution: ${pollutionPercent}% (${color.toUpperCase()}). ${advice}${crowdInfo}</div>;
+            // Simulate overlay on map
+            document.getElementById('routeOverlay').innerHTML = <strong>Route Overlay:</strong> Path colored ${color} (${pollutionPercent}% polluted).;
+            document.getElementById('routeOverlay').style.display = 'block';
+            document.getElementById('routeOverlay').style.backgroundColor = color;
+            // Update dashboard with Delhi-wide levels for context
+            updateDashboardForLocation(); // Refresh to show overall Delhi data
+        }
+
+        function showAlert() {
+            document.getElementById('alertBox').style.display = 'block';
+        }
+    </script>
+</body>
+</html>
